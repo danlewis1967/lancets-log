@@ -15,6 +15,12 @@
   --in: #17653a;   --in-bg: #e1f4e8;
   --high: #8f4300; --high-bg: #fff0d9;
   --low: #a3262a;  --low-bg: #fde7e7;
+  --am-bg: linear-gradient(135deg, #fffaf0 0%, #ffecbf 100%);
+  --pm-bg: linear-gradient(135deg, #f4f7ff 0%, #d6e1fa 100%);
+  --extra-bg: linear-gradient(135deg, #f3fbfa 0%, #cfeceb 100%);
+  --more-bg: linear-gradient(135deg, #fbfaf6 0%, #e9e6dc 100%);
+  --slide-bg: linear-gradient(160deg, #ffffff 0%, #e9f4f4 100%);
+  --alert-bg: linear-gradient(160deg, #fff6e8 0%, #ffe3bd 100%);
   --radius: 18px;
   --tap: 3.6rem;          /* minimum size of anything you press */
   --shadow: 0 2px 10px rgba(31, 45, 58, 0.08);
@@ -547,13 +553,13 @@ a.link-btn { display: inline-flex; align-items: center; }
 .notice .stk li { border-color: rgba(143,67,0,.25); }
 
 /* ---- Card backgrounds on the Today screen ---- */
-.slot-AM { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23d98a00%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%2711%27%20fill%3D%27%23ffc94d%27/%3E%3Cpath%20d%3D%27M32%206v8M32%2050v8M6%2032h8M50%2032h8M13.6%2013.6l5.7%205.7M44.7%2044.7l5.7%205.7M13.6%2050.4l5.7-5.7M44.7%2019.3l5.7-5.7%27/%3E%3C/g%3E%3C/svg%3E") no-repeat right 0.5rem top 0.12rem / 0.8rem, linear-gradient(135deg, #fffaf0 0%, #ffecbf 100%); }
-.slot-PM { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cpath%20d%3D%27M44%2040A22%2022%200%200%201%2024%2010a22%2022%200%201%200%2030%2030%2022%2022%200%200%201-10%200z%27%20fill%3D%27%239db4f0%27%20stroke%3D%27%235b78c7%27%20stroke-width%3D%273%27%20stroke-linejoin%3D%27round%27/%3E%3Ccircle%20cx%3D%2746%27%20cy%3D%2714%27%20r%3D%272.5%27%20fill%3D%27%235b78c7%27/%3E%3Ccircle%20cx%3D%2754%27%20cy%3D%2726%27%20r%3D%271.8%27%20fill%3D%27%235b78c7%27/%3E%3C/svg%3E") no-repeat right 0.5rem top 0.12rem / 0.8rem, linear-gradient(135deg, #f4f7ff 0%, #d6e1fa 100%); }
+.slot-AM { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23d98a00%27%20stroke-width%3D%274%27%20stroke-linecap%3D%27round%27%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%2711%27%20fill%3D%27%23ffc94d%27/%3E%3Cpath%20d%3D%27M32%206v8M32%2050v8M6%2032h8M50%2032h8M13.6%2013.6l5.7%205.7M44.7%2044.7l5.7%205.7M13.6%2050.4l5.7-5.7M44.7%2019.3l5.7-5.7%27/%3E%3C/g%3E%3C/svg%3E") no-repeat right 0.5rem top 0.12rem / 0.8rem, var(--am-bg); }
+.slot-PM { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Cpath%20d%3D%27M44%2040A22%2022%200%200%201%2024%2010a22%2022%200%201%200%2030%2030%2022%2022%200%200%201-10%200z%27%20fill%3D%27%239db4f0%27%20stroke%3D%27%235b78c7%27%20stroke-width%3D%273%27%20stroke-linejoin%3D%27round%27/%3E%3Ccircle%20cx%3D%2746%27%20cy%3D%2714%27%20r%3D%272.5%27%20fill%3D%27%235b78c7%27/%3E%3Ccircle%20cx%3D%2754%27%20cy%3D%2726%27%20r%3D%271.8%27%20fill%3D%27%235b78c7%27/%3E%3C/svg%3E") no-repeat right 0.5rem top 0.12rem / 0.8rem, var(--pm-bg); }
 .slot-AM .slot-mid.muted, .slot-PM .slot-mid.muted { color: #4a5663; }
-#btn-extra { background: linear-gradient(135deg, #f3fbfa 0%, #cfeceb 100%); }
-.big-btn:not(#btn-extra) { background: linear-gradient(135deg, #fbfaf6 0%, #e9e6dc 100%); }
-.applet .slide { background: linear-gradient(160deg, #ffffff 0%, #e9f4f4 100%); }
-.applet .slide-alert { background: linear-gradient(160deg, #fff6e8 0%, #ffe3bd 100%); }
+#btn-extra { background: var(--extra-bg); }
+.big-btn:not(#btn-extra) { background: var(--more-bg); }
+.applet .slide { background: var(--slide-bg); }
+.applet .slide-alert { background: var(--alert-bg); }
 
 /* ---------- details + disclaimer ---------- */
 .check-row { display: flex; align-items: center; gap: 0.7rem; min-height: var(--tap); font-weight: 600; margin: 0.4rem 0; cursor: pointer; }
@@ -568,13 +574,55 @@ a.link-btn { display: inline-flex; align-items: center; }
 .welcome-list { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; font-size: 0.88rem; line-height: 1.3; }
 .welcome .small { font-size: 0.78rem; margin: 0; }
 
-/* ---------- layout tweaks: taller AM/PM, bolder More, right-sized carousel ---------- */
-.roomy .slot { min-height: 4.95rem; }
-.big-btn[data-view="more"] { border-width: 3px; }
-.roomy .big-btn[data-view="more"] { min-height: 5rem; }
-.big-btn[data-view="more"] span { font-size: 1.45rem; font-weight: 800; color: var(--primary-dark); line-height: 1.1; }
-.big-btn[data-view="more"] small { font-size: 0.95rem; font-weight: 800; color: var(--primary-dark); }
+/* ---------- layout tweaks: four equal boxes, right-sized carousel ---------- */
+#vp { --box-h: 3.95rem; }
+#vp.roomy { --box-h: 4.95rem; }
+#view-today .slot, #view-today .big-btn { height: var(--box-h); min-height: 0; flex: 0 0 var(--box-h); }
+#view-today .big-btn { padding-top: 0; padding-bottom: 0; }
 #view-today { justify-content: space-between; }
 .applet { flex: 0 1 11.5rem; max-height: 11.5rem; }
-.roomy .big-btn[data-view="more"] span { font-size: 1.7rem; }
-.roomy .big-btn[data-view="more"] small { font-size: 1.02rem; }
+
+/* ---------- uniform boxes on the other pages ---------- */
+.menu { display: grid; grid-auto-rows: 1fr; gap: 0.7rem; }
+.menu-item { min-height: 5rem; }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0.7rem; }
+.stat-row > div { background: var(--primary-soft); border-radius: 14px; padding: 0.6rem 0.8rem; min-height: 4.4rem; }
+.seg-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.seg-2x2 button { min-height: 3.6rem; }
+
+/* ---------- themes ---------- */
+html[data-theme="bright"] {
+  --bg: #fff6e6; --surface: #ffffff; --text: #1d1a3d; --muted: #4a4670; --line: #ffc98a;
+  --primary: #006be0; --primary-dark: #0a3f9c; --primary-soft: #dcecff;
+  --in: #0b6b2e; --in-bg: #cdf7da; --high: #a14100; --high-bg: #ffe0a8; --low: #b0102f; --low-bg: #ffd3de;
+  --am-bg: linear-gradient(135deg, #fff3b8 0%, #ffc23d 100%);
+  --pm-bg: linear-gradient(135deg, #f0e3ff 0%, #bf9cff 100%);
+  --extra-bg: linear-gradient(135deg, #d9fff0 0%, #78e6bd 100%);
+  --more-bg: linear-gradient(135deg, #ffe1f0 0%, #ff9fcb 100%);
+  --slide-bg: linear-gradient(160deg, #e0f3ff 0%, #a9d9ff 100%);
+  --alert-bg: linear-gradient(160deg, #fff0a8 0%, #ffb84d 100%);
+}
+html[data-theme="calm"] {
+  --bg: #f0f3f0; --surface: #fbfcfb; --text: #2c3837; --muted: #55656a; --line: #d3ddd9;
+  --primary: #4b7a75; --primary-dark: #30595a; --primary-soft: #e3eeeb;
+  --in: #2f6a49; --in-bg: #e2f0e7; --high: #8a5a2b; --high-bg: #f6ead8; --low: #8f3d3d; --low-bg: #f5e3e1;
+  --am-bg: linear-gradient(135deg, #fbf7ec 0%, #eee4c9 100%);
+  --pm-bg: linear-gradient(135deg, #f0f2f8 0%, #d8dfee 100%);
+  --extra-bg: linear-gradient(135deg, #f0f6f3 0%, #d8e8e1 100%);
+  --more-bg: linear-gradient(135deg, #f6f4f0 0%, #e6e2da 100%);
+  --slide-bg: linear-gradient(160deg, #fbfcfb 0%, #e4ede9 100%);
+  --alert-bg: linear-gradient(160deg, #faf1e3 0%, #f0dcc0 100%);
+  --shadow: 0 2px 8px rgba(44, 56, 55, 0.06);
+}
+html[data-theme="contrast"] {
+  --bg: #ffffff; --surface: #ffffff; --text: #000000; --muted: #1a1a1a; --line: #000000;
+  --primary: #00356b; --primary-dark: #000000; --primary-soft: #e6eefc;
+  --in: #004d1a; --in-bg: #ffffff; --high: #5c2a00; --high-bg: #ffffff; --low: #7a0010; --low-bg: #ffffff;
+  --am-bg: #ffffff; --pm-bg: #ffffff; --extra-bg: #ffffff; --more-bg: #ffffff; --slide-bg: #ffffff; --alert-bg: #fff3b0;
+  --shadow: none;
+}
+html[data-theme="contrast"] .card, html[data-theme="contrast"] .slot, html[data-theme="contrast"] .big-btn,
+html[data-theme="contrast"] .menu-item, html[data-theme="contrast"] .applet .slide { border-width: 3px; border-color: #000; }
+html[data-theme="contrast"] .tabbar { border-color: #000; border-width: 3px; }
+html[data-theme="contrast"] .btn-secondary { border-color: #000; color: #000; }
+html[data-theme="contrast"] .slot-AM .slot-mid.muted, html[data-theme="contrast"] .slot-PM .slot-mid.muted { color: #000; }

@@ -25,6 +25,8 @@
       settings: {
         low: 4.0, high: 10.0,           // target range, mmol/L
         size: 'large',                  // text size
+        theme: 'default',               // default | bright | calm | contrast
+        incognito: false,               // chose to carry on without saving name/NHS number
         stockSet: false, stockSetAt: '', unitsPerPen: 300, prime: 0,
         remindMode: 'days', remindDays: 7, remindPens: 1,
         demo: false, installDismissed: false,
@@ -796,7 +798,13 @@
         '<li><strong>You are in control.</strong> Settings has an &ldquo;Erase all my data&rdquo; button.</li>' +
         '</ul>' +
         '<p class="small muted">Lancet&rsquo;s Log is not a medical tool. It only records what you enter, and its tips are not medical advice.</p>' +
-        '<div class="sheet-actions"><button type="button" class="btn btn-primary btn-wide" data-act="close">OK, I understand</button></div></div>';
+        '<div class="sheet-actions"><button type="button" class="btn btn-primary btn-wide" data-act="welcome-ok">OK, I understand</button></div></div>';
+    } else if (sh.step === 'detailsask') {
+      html = '<div class="welcome"><h2 id="sheet-title" class="sheet-title">Add your details?</h2>' +
+        '<p class="welcome-big">Your name and NHS number can appear at the top of printed reports for your GP or nurse. They stay on this device only.</p>' +
+        '<p class="small muted">You can change your mind at any time in Settings.</p>' +
+        '<div class="sheet-actions"><button type="button" class="btn btn-primary btn-wide" data-act="details-add">Add my details</button>' +
+        '<button type="button" class="btn btn-secondary btn-wide" data-act="details-skip">Carry on incognito</button></div></div>';
     } else if (sh.step === 'confirm') {
       html = sheetTop(esc(sh.cfg.title), esc(sh.cfg.text)) +
         '<div class="sheet-actions two"><button type="button" class="btn ' + (sh.cfg.danger ? 'btn-danger' : 'btn-primary') + '" data-act="confirm-yes">' + esc(sh.cfg.ok) + '</button>' +
@@ -1106,6 +1114,7 @@
     var me0 = S.settings.me || {};
     $('#me-name').value = me0.name || ''; $('#me-nhs').value = me0.nhs || '';
     $$('#size-group [data-size]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.size === S.settings.size)); });
+    $$('#theme-group [data-theme-pick]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.themePick === (S.settings.theme || 'default'))); });
     var help = $('#install-help'), btn = $('#btn-install');
     btn.hidden = !deferredPrompt;
     if (isStandalone()) help.innerHTML = '<p>Lancet&rsquo;s Log is installed on this device. ✓</p>';
@@ -1171,7 +1180,12 @@
     fr.readAsText(file);
   }
 
-  function applyTextSize() { document.documentElement.setAttribute('data-size', S.settings.size); }
+  function applyTextSize() { document.documentElement.setAttribute('data-size', S.settings.size); applyTheme(); }
+  function applyTheme() {
+    var t = S.settings.theme || 'default';
+    if (['default', 'bright', 'calm', 'contrast'].indexOf(t) < 0) t = 'default';
+    document.documentElement.setAttribute('data-theme', t);
+  }
 
   /* ================================================================
      9. START-UP AND EVENTS
@@ -1198,12 +1212,13 @@
   function numField(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : NaN; }
 
   document.addEventListener('click', function (ev) {
-    var t = ev.target.closest('[data-act], [data-view], [data-range], #size-group [data-size], #btn-extra, #btn-print, #period-prev, #period-next, #btn-add-pens, #btn-backup, #btn-erase, #btn-install');
+    var t = ev.target.closest('[data-act], [data-view], [data-range], #size-group [data-size], #theme-group [data-theme-pick], #btn-extra, #btn-print, #period-prev, #period-next, #btn-add-pens, #btn-backup, #btn-erase, #btn-install');
     if (!t) return;
     var act = t.dataset.act;
 
     if (t.dataset.view) return setView(t.dataset.view);
     if (t.dataset.range) { R.range = t.dataset.range; R.offset = 0; return renderReports(); }
+    if (t.dataset.themePick) { S.settings.theme = t.dataset.themePick; save(); applyTheme(); return renderSettings(); }
     if (t.dataset.size) { S.settings.size = t.dataset.size; save(); applyTextSize(); return renderSettings(); }
     if (t.id === 'btn-extra') return openSheet('EXTRA');
     if (t.id === 'btn-print') return window.print();
@@ -1234,6 +1249,9 @@
       case 'edit': return openSheet(null, t.dataset.id);
       case 'units': return openSheet(null, t.dataset.id, 'units');
       case 'close': return closeSheet();
+      case 'welcome-ok': closeSheet(); return askDetails();
+      case 'details-skip': S.settings.incognito = true; save(); return closeSheet();
+      case 'details-add': closeSheet(); setView('settings'); setTimeout(function () { var f = $('#me-name'); if (f) { try { f.scrollIntoView({ block: 'center' }); f.focus(); } catch (e) { } } }, 80); return;
       case 'cancel': closeSheet(); if (view !== 'today') setView('today'); return;
       case 'key': return pressKey(t.dataset.k);
       case 'tag': sh.tag = sh.tag === t.dataset.t ? '' : t.dataset.t; $$('#tags .tag').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === sh.tag)); }); return;
@@ -1448,12 +1466,19 @@
   try { new ResizeObserver(fitApplet).observe(vpEl); } catch (e) { }
   applyTextSize();
   setView('today');
+  // If there are no personal details on this device (and the person has not chosen incognito), ask once per visit.
+  function askDetails() {
+    var me = S.settings.me || {};
+    if (me.name || me.nhs || S.settings.incognito) return;
+    sheetOpener = null; sh = { step: 'detailsask' };
+    $('#sheet-backdrop').hidden = false; document.body.classList.add('sheet-open'); renderSheet();
+  }
   // One-time privacy reassurance the first time the app is opened.
   if (!S.settings.welcomed) {
     S.settings.welcomed = true; save();
     sheetOpener = null; sh = { step: 'welcome' };
     $('#sheet-backdrop').hidden = false; document.body.classList.add('sheet-open'); renderSheet();
-  }
+  } else { askDetails(); }
 
   // Ask the browser to keep our data safe from automatic clean-ups.
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
