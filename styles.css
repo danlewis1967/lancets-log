@@ -413,7 +413,7 @@ body.view-today main { flex: 1; min-height: 0; display: flex; flex-direction: co
    whatever room is left, so the keys grow or shrink to suit the phone.
    ================================================================ */
 .sheet { display: flex; flex-direction: column; height: calc(100% - var(--sat) - 0.4rem); max-height: none; overflow: hidden; padding: 0.6rem 0.9rem calc(0.6rem + var(--sab)); }
-.sheet[data-step="confirm"], .sheet[data-step="confirm-delete"] { height: auto; }
+.sheet[data-step="confirm"], .sheet[data-step="confirm-delete"], .sheet[data-step="welcome"] { height: auto; }
 .sheet-top { flex: none; align-items: center; }
 .sheet-title { font-size: 1.15rem; margin: 0; line-height: 1.2; }
 .sheet-top .muted { margin: 0.1rem 0 0; font-size: 0.85rem; }
@@ -433,7 +433,7 @@ body.view-today main { flex: 1; min-height: 0; display: flex; flex-direction: co
 .sheet-actions { flex: none; gap: 0.4rem; margin-top: 0.45rem; }
 .sheet-actions .btn { min-height: 3.1rem; font-size: 1rem; padding: 0.3rem 0.8rem; }
 .sheet-actions .btn-small { min-height: 2.4rem; font-size: 0.85rem; }
-@container vp (min-width: 640px) { .sheet { height: min(46rem, 94vh); } .sheet[data-step="confirm"], .sheet[data-step="confirm-delete"] { height: auto; } }
+@container vp (min-width: 640px) { .sheet { height: min(46rem, 94vh); } .sheet[data-step="confirm"], .sheet[data-step="confirm-delete"], .sheet[data-step="welcome"] { height: auto; } }
 .sheet .tags { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 0.1rem; }
 .sheet .tags::-webkit-scrollbar { display: none; }
 .sheet .tag { flex: none; }
@@ -559,3 +559,11 @@ a.link-btn { display: inline-flex; align-items: center; }
 .check-row { display: flex; align-items: center; gap: 0.7rem; min-height: var(--tap); font-weight: 600; margin: 0.4rem 0; cursor: pointer; }
 .check-row input { width: 1.6rem; height: 1.6rem; flex: none; }
 #print-me { font-weight: 700; margin: 0.2rem 0; }
+
+/* ---------- first-open privacy message ---------- */
+.welcome { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.3rem 0.2rem; }
+.welcome .sheet-title { color: var(--primary-dark); font-size: 1.3rem; line-height: 1.15; }
+.sheet[data-step="welcome"] { height: auto; max-height: calc(100% - var(--sat) - 0.4rem); overflow-y: auto; }
+.welcome-big { font-size: 0.98rem; font-weight: 600; margin: 0; }
+.welcome-list { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; font-size: 0.88rem; line-height: 1.3; }
+.welcome .small { font-size: 0.78rem; margin: 0; }

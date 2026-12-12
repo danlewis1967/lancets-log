@@ -45,7 +45,6 @@
     <p id="today-date" class="today-date"></p>
   </header>
 
-  <div id="demo-strip" class="demo-strip" hidden>Sample data &ndash; not real readings</div>
 
   <main id="main" tabindex="-1">
     <!-- TODAY: kept short so it never scrolls -->
@@ -255,16 +254,6 @@
         <button id="btn-backup" class="btn btn-secondary btn-wide" type="button">Download backup</button>
         <label class="btn btn-secondary btn-wide file-btn">Restore from backup
           <input id="file-restore" type="file" accept="application/json,.json">
-        </label>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">Try it with sample data</h2>
-        <p class="muted">Fills the app with made-up readings so you can see how the reports look. Your own entries are never touched, and sample data is removed when you switch this off.</p>
-        <label class="switch">
-          <input id="demo-toggle" type="checkbox" role="switch">
-          <span class="switch-track" aria-hidden="true"></span>
-          <span id="demo-label">Sample data is off</span>
         </label>
       </div>
 

@@ -50,6 +50,11 @@
   var firstRun = false;
   try { firstRun = !localStorage.getItem(KEY); } catch (e) { }
   var S = load();
+  // Tidy-up: remove any leftover sample entries from earlier test versions.
+  var hadSample = S.entries.some(function (e) { return e.demo; }) || S.settings.demo;
+  S.entries = S.entries.filter(function (e) { return !e.demo; });
+  S.settings.demo = false; delete S.settings.demoVer;
+  if (hadSample) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
   // Tidy-up: test strips are no longer tracked, so drop any old strip figures.
   if (S.settings.sup && S.settings.sup.strips) delete S.settings.sup.strips;
   S.entries.forEach(function (e) { if (e.stripCost !== undefined) delete e.stripCost; });
@@ -172,12 +177,10 @@
     var i = stockInfo(), out = [], demo = !!S.settings.demo;
     var insText = i.units <= 0 ? 'none left' : (i.days !== null ? 'about ' + dayTxt(i.days) + ' left' : fmtPens(i.pens) + ' pens left');
     if (i.set) out.push({ k: 'insulin', name: 'Insulin', set: true, low: i.low, text: insText + (i.days !== null && i.units > 0 ? ' · ' + fmtPens(i.pens) + ' pens' : '') });
-    else if (demo) out.push({ k: 'insulin', name: 'Insulin', set: true, low: false, text: 'about 11 days left · 3.3 pens' });
     else out.push({ k: 'insulin', name: 'Insulin', set: false, low: false, text: 'not counted yet' });
     SUPPLIES.forEach(function (s) {
       var x = supInfo(s.k);
       if (x.set) out.push({ k: s.k, name: s.name, set: true, low: x.low, text: x.count <= 0 ? 'none left' : fmtN(Math.round(x.count)) + ' left' + (x.days !== null ? ' \u00b7 about ' + dayTxt(x.days) : '') });
-      else if (demo) out.push({ k: s.k, name: s.name, set: true, low: true, text: '14 left \u00b7 about 7 days' });
       else out.push({ k: s.k, name: s.name, set: false, low: false, text: 'not counted yet' });
     });
     return out;
@@ -782,6 +785,16 @@
       html = sheetTop('Delete this entry?', 'This removes the reading' + (e && e.units != null ? ' and its insulin units' : '') + '. Any insulin counted for it goes back into your pen stock. This cannot be undone.') +
         '<div class="sheet-actions two"><button type="button" class="btn btn-danger" data-act="delete-yes">Yes, delete</button>' +
         '<button type="button" class="btn btn-secondary" data-act="close">Keep it</button></div>';
+    } else if (sh.step === 'welcome') {
+      html = '<div class="welcome"><h2 id="sheet-title" class="sheet-title">Your data never leaves your phone</h2>' +
+        '<p class="welcome-big">Everything you enter stays on <strong>this device only</strong>. Nothing is sent, shared or uploaded. There is no account, no server and no tracking.</p>' +
+        '<ul class="welcome-list">' +
+        '<li><strong>You can disconnect.</strong> Once this page has loaded, switch on Airplane mode or turn off Wi-Fi and mobile data. Every feature still works.</li>' +
+        '<li><strong>Your details are optional.</strong> You never have to enter a name or NHS number.</li>' +
+        '<li><strong>You are in control.</strong> Settings has an &ldquo;Erase all my data&rdquo; button.</li>' +
+        '</ul>' +
+        '<p class="small muted">Lancet&rsquo;s Log is not a medical tool. It only records what you enter, and its tips are not medical advice.</p>' +
+        '<div class="sheet-actions"><button type="button" class="btn btn-primary btn-wide" data-act="close">OK, I understand</button></div></div>';
     } else if (sh.step === 'confirm') {
       html = sheetTop(esc(sh.cfg.title), esc(sh.cfg.text)) +
         '<div class="sheet-actions two"><button type="button" class="btn ' + (sh.cfg.danger ? 'btn-danger' : 'btn-primary') + '" data-act="confirm-yes">' + esc(sh.cfg.ok) + '</button>' +
@@ -1091,8 +1104,6 @@
     var me0 = S.settings.me || {};
     $('#me-name').value = me0.name || ''; $('#me-nhs').value = me0.nhs || '';
     $$('#size-group [data-size]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.size === S.settings.size)); });
-    $('#demo-toggle').checked = !!S.settings.demo;
-    $('#demo-label').textContent = S.settings.demo ? 'Sample data is ON' : 'Sample data is off';
     var help = $('#install-help'), btn = $('#btn-install');
     btn.hidden = !deferredPrompt;
     if (isStandalone()) help.innerHTML = '<p>Lancet&rsquo;s Log is installed on this device. ✓</p>';
@@ -1115,35 +1126,6 @@
     if (!deferredPrompt) return;
     deferredPrompt.prompt();
     deferredPrompt.userChoice.then(function () { deferredPrompt = null; renderCurrent(); });
-  }
-
-  /* Sample data, for trying the app out. Marked demo:true so it can be removed cleanly. */
-  function makeDemo() {
-    var seed = 20261212;
-    function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
-    function gauss() { return Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd()); }
-    var out = [], today = startOfToday();
-    for (var i = 0; i <= 548; i++) {   // about 18 months
-      if (i > 0 && rnd() < 0.07) continue;
-      var d = addDays(today, -i), date = ymd(d), trend = Math.sin(i / 38) * 0.7;
-      // A rough patch: September 2026 runs much higher than the rest of the year.
-      var spike = (d.getFullYear() === 2026 && d.getMonth() === 8) ? 4.2 + Math.sin((d.getDate() - 3) / 4) * 1.2 : 0;
-      var am = Math.min(24, Math.max(2.6, 7.0 + trend + spike + gauss() * 1.7));
-      var pm = Math.min(24, Math.max(2.6, 8.3 + trend + spike + gauss() * 2.1));
-      out.push({ id: 'demo' + i + 'a', date: date, slot: 'AM', glucose: Math.round(am * 10) / 10, units: 14 + (rnd() < 0.2 ? 1 : 0), tag: '', note: '', ts: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 7, 30 + Math.floor(rnd() * 40)).toISOString(), stockCost: 0, demo: true });
-      out.push({ id: 'demo' + i + 'p', date: date, slot: 'PM', glucose: Math.round(pm * 10) / 10, units: 10 + (rnd() < 0.2 ? 1 : 0), tag: '', note: '', ts: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 18, 0 + Math.floor(rnd() * 50)).toISOString(), stockCost: 0, demo: true });
-      if (i === 0 ? false : rnd() < (spike ? 0.35 : 0.12)) {
-        var tag = TAGS[Math.floor(rnd() * TAGS.length)];
-        out.push({ id: 'demo' + i + 'x', date: date, slot: 'EXTRA', glucose: Math.round((3 + rnd() * 11 + spike * 1.2) * 10) / 10, units: null, tag: tag, note: '', ts: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12 + Math.floor(rnd() * 6), Math.floor(rnd() * 59)).toISOString(), stockCost: 0, demo: true });
-      }
-    }
-    return out;
-  }
-  function applyDemo(on) {
-    S.entries = S.entries.filter(function (e) { return !e.demo; });
-    if (on) S.entries = S.entries.concat(makeDemo());
-    S.settings.demo = on;
-    save();
   }
 
   // Backups never include sample data, and leave out name/NHS number unless the box is ticked.
@@ -1203,7 +1185,6 @@
   }
 
   function renderCurrent() {
-    $('#demo-strip').hidden = !S.settings.demo;
     $('#today-date').textContent = fmtLong(new Date());
     if (view === 'today') renderToday();
     else if (view === 'more') renderMore();
@@ -1275,8 +1256,7 @@
 
   document.addEventListener('change', function (ev) {
     var t = ev.target;
-    if (t.id === 'demo-toggle') { applyDemo(t.checked); renderCurrent(); toast(t.checked ? 'Sample data added' : 'Sample data removed'); }
-    else if (t.name === 'remindMode') updateRemindFields();
+    if (t.name === 'remindMode') updateRemindFields();
     else if (t.id === 'file-restore' && t.files[0]) { restoreFrom(t.files[0]); t.value = ''; }
   });
 
@@ -1437,7 +1417,7 @@
   }
 
   (function initViewBar() {
-    if (realPhone) return;                 // on a real phone: no bar, no frame
+    return;                                // bare app: no preview bar or phone frame
     var bar = $('#viewbar'); bar.hidden = false;
     $('#vModel').innerHTML = PHONES.map(function (p, i) { return '<option value="' + i + '">' + p.n + '</option>'; }).join('');
     $('#vModel').value = String(V.model);
@@ -1463,15 +1443,14 @@
   })();
 
   try { new ResizeObserver(fitApplet).observe(vpEl); } catch (e) { }
-  // First visit in the preview (desktop or the Phone Mode viewer): fill the app with sample data so it
-  // looks alive. A real phone starts empty. Sample entries are marked demo:true and are never put in
-  // backups (see downloadBackup) and are stripped from any backup file that is restored.
-  var onRealPhone = false;
-  try { onRealPhone = window.matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 600; } catch (e) { }
-  if (firstRun && !onRealPhone && !S.entries.length) { applyDemo(true); }
-  else if (S.settings.demo && S.settings.demoVer !== 2) { applyDemo(true); S.settings.demoVer = 2; save(); }   // refresh older sample data once
   applyTextSize();
   setView('today');
+  // One-time privacy reassurance the first time the app is opened.
+  if (!S.settings.welcomed) {
+    S.settings.welcomed = true; save();
+    sheetOpener = null; sh = { step: 'welcome' };
+    $('#sheet-backdrop').hidden = false; document.body.classList.add('sheet-open'); renderSheet();
+  }
 
   // Ask the browser to keep our data safe from automatic clean-ups.
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { }
