@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Lancet's Log</title>
+  <meta name="claude:search" content="A simple diary app for logging blood glucose readings and insulin injections. Large AM and PM cards, a number keypad, an insulin pen stock counter, and reports with charts by day, week, month and year. Calm teal and off-white look with big text. Works like a phone app, also known as a health log or glucose tracker.">
+  <meta name="description" content="A simple, private diary for blood glucose readings and insulin injections.">
+  <meta name="theme-color" content="#0b6f77">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Lancet's Log">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- View bar: look at the app normally, or inside a drawn phone. Hidden on a real phone. -->
+  <div id="viewbar" hidden>
+    <span class="vb-label">View:</span>
+    <button type="button" data-vmode="normal" aria-pressed="true">Normal view</button>
+    <button type="button" data-vmode="phone" aria-pressed="false">Phone Mode</button>
+    <label class="vb-phone"><span class="visually-hidden">Choose a phone</span><select id="vModel"></select></label>
+    <span class="vb-zoom" hidden>
+      <button type="button" id="zoomOut" aria-label="Zoom out">&minus;</button>
+      <button type="button" id="zoomFit">Fit</button>
+      <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
+      <span id="zoomPct" aria-live="polite">100%</span>
+    </span>
+  </div>
+
+  <div id="stage"><div id="sizer"><div id="device">
+    <div id="speaker"></div>
+    <div id="glass">
+      <div id="screen"><div id="vp">
+  <header class="app-header">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b6f77"/><path d="M16 5 L23 16 A7.5 7.5 0 1 1 9 16 Z" fill="#fff"/><path d="M12.6 18.4l2.6 2.6 4.4-4.8" fill="none" stroke="#0b6f77" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Lancet&rsquo;s Log</span>
+    </div>
+    <p id="today-date" class="today-date"></p>
+  </header>
+
+  <div id="demo-strip" class="demo-strip" hidden>Sample data &ndash; not real readings</div>
+
+  <main id="main" tabindex="-1">
+    <!-- TODAY: kept short so it never scrolls -->
+    <section id="view-today" class="view" aria-labelledby="h-today">
+      <h1 id="h-today" class="visually-hidden">Today</h1>
+      <div id="low-stock-banner"></div>
+      <div id="slots" class="slots"></div>
+      <button id="btn-extra" class="btn btn-secondary btn-wide big-btn" type="button"><span>+ Add Extra Reading</span><small id="extra-count"></small></button>
+      <button class="btn btn-secondary btn-wide big-btn" type="button" data-view="more"><span>More</span><small>Reports, stock, settings</small></button>
+      <div id="applet" class="applet" aria-label="Your home screen applet"></div>
+    </section>
+
+    <!-- MORE: everything else lives here -->
+    <section id="view-more" class="view" aria-labelledby="h-more" hidden>
+      <h1 id="h-more" class="page-title">More</h1>
+      <div id="install-banner" class="notice notice-info" hidden></div>
+      <div id="more-low-banner"></div>
+      <div class="menu">
+        <button type="button" class="menu-item" data-view="reports"><span>Reports<small>Charts, averages, print for your nurse</small></span><b aria-hidden="true">&rsaquo;</b></button>
+        <button type="button" class="menu-item" data-view="pens"><span>Prescription stock<small>Insulin, needles and NHS repeat prescription</small></span><b aria-hidden="true">&rsaquo;</b></button>
+        <button type="button" class="menu-item" data-view="settings"><span>Settings<small>Target range, text size, backup</small></span><b aria-hidden="true">&rsaquo;</b></button>
+      </div>
+      <h2 class="section-title">Extra readings today</h2>
+      <div id="extras-list" class="list"></div>
+      <button type="button" class="btn btn-secondary btn-wide" data-view="today">&lsaquo; Back to Today</button>
+    </section>
+
+    <!-- REPORTS -->
+    <section id="view-reports" class="view" aria-labelledby="h-reports" hidden>
+      <h1 id="h-reports" class="page-title">Reports</h1>
+      <div class="segmented" role="group" aria-label="Choose time period">
+        <button type="button" data-range="day">Day</button>
+        <button type="button" data-range="week">Week</button>
+        <button type="button" data-range="month">Month</button>
+        <button type="button" data-range="year">Year</button>
+      </div>
+      <div class="period-nav">
+        <button id="period-prev" class="btn btn-secondary btn-icon" type="button" aria-label="Go back one period">&#8249;</button>
+        <div id="period-label" class="period-label" aria-live="polite"></div>
+        <button id="period-next" class="btn btn-secondary btn-icon" type="button" aria-label="Go forward one period">&#8250;</button>
+      </div>
+
+      <div id="print-header" class="print-only">
+        <h1>Lancet&rsquo;s Log &ndash; Blood glucose &amp; insulin report</h1>
+        <p id="print-me"></p>
+        <p id="print-meta"></p>
+      </div>
+
+      <div id="report-summary" class="tiles"></div>
+      <div id="report-indicators"></div>
+
+      <div class="card chart-card">
+        <h2 class="card-title">Glucose and insulin</h2>
+        <div class="chart-wrap"><canvas id="chart" role="img" aria-label="Chart of blood glucose and insulin units"></canvas></div>
+        <p id="chart-empty" class="muted center" hidden>No readings in this period yet.</p>
+        <p class="chart-key"><span class="key key-line"></span> Blood glucose (mmol/L) &nbsp; <span class="key key-bar"></span> Insulin (units)</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" id="table-title">Readings</h2>
+        <div class="table-scroll"><table id="report-table"></table></div>
+        <p class="muted small">&#9660; Low &nbsp; &#10003; In range &nbsp; &#9650; High (against your target range)</p>
+      </div>
+
+      <button id="btn-print" class="btn btn-primary btn-wide no-print" type="button">Print or save report (PDF)</button>
+      <p class="muted small no-print center">On the print screen, choose &ldquo;Save as PDF&rdquo; to keep a copy or email it to your GP or nurse.</p>
+      <p class="print-only small">Target range used: <span id="print-range"></span>. This report is a personal diary of information entered by the user. It is not a medical tool and is not medical advice.</p>
+    </section>
+
+    <!-- PENS -->
+    <section id="view-pens" class="view" aria-labelledby="h-pens" hidden>
+      <h1 id="h-pens" class="page-title">Prescription stock</h1>
+      <div id="pens-status"></div>
+      <div id="pens-low-banner"></div>
+
+      <div class="card">
+        <h2 class="card-title">Order a repeat prescription</h2>
+        <p>Open the NHS App (or NHS login) to order your repeat prescription.</p>
+        <a class="btn btn-primary btn-wide" href="https://www.nhsapp.service.nhs.uk/login" target="_blank" rel="noopener noreferrer">Open NHS App / NHS login</a>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Collected your prescription?</h2>
+        <p class="muted">Type how many you collected. Leave the rest at 0.</p>
+        <div class="row">
+          <label for="add-pens">Full insulin pens</label>
+          <input id="add-pens" class="input" type="number" inputmode="numeric" min="0" max="99" value="0">
+        </div>
+        <div class="row">
+          <label for="add-needles">Needles</label>
+          <input id="add-needles" class="input" type="number" inputmode="numeric" min="0" max="2000" value="0">
+        </div>
+        <button id="btn-add-pens" class="btn btn-secondary btn-wide" type="button">Add to my stock</button>
+      </div>
+
+      <form id="sup-form" class="card" autocomplete="off">
+        <h2 class="card-title">My needles</h2>
+        <p class="muted">Enter what you have right now. One needle is taken off for each injection you log. Leave the box empty if you do not want to count them.</p>
+        <div class="field">
+          <label for="sup-needles">Needles I have</label>
+          <input id="sup-needles" class="input" type="number" inputmode="numeric" min="0" max="5000" step="1">
+        </div>
+        <div class="field">
+          <label for="sup-days">Warn me when I have this many days left</label>
+          <input id="sup-days" class="input" type="number" inputmode="numeric" min="1" max="120" step="1">
+          <span class="hint">Days are worked out from your last two weeks.</span>
+        </div>
+        <button class="btn btn-primary btn-wide" type="submit">Save needles</button>
+      </form>
+
+      <form id="stock-form" class="card" autocomplete="off">
+        <h2 class="card-title">My insulin stock</h2>
+        <p class="muted">Enter what you have right now. Every dose you log is taken off automatically.</p>
+        <div class="field">
+          <label for="st-full">Full, unopened pens</label>
+          <input id="st-full" class="input" type="number" inputmode="numeric" min="0" max="999" step="1">
+        </div>
+        <div class="field">
+          <label for="st-open">Units left in the pen you are using now</label>
+          <input id="st-open" class="input" type="number" inputmode="decimal" min="0" max="3000" step="1">
+          <span class="hint">Leave as 0 if you have not started one.</span>
+        </div>
+        <div class="field">
+          <label for="st-size">Units in each full pen</label>
+          <input id="st-size" class="input" type="number" inputmode="numeric" min="1" max="3000" step="1">
+          <span class="hint">Most pens hold 300 units. Check your box.</span>
+        </div>
+        <div class="field">
+          <label for="st-prime">Units used to prime the pen each time</label>
+          <input id="st-prime" class="input" type="number" inputmode="numeric" min="0" max="10" step="1">
+          <span class="hint">The &ldquo;safety test&rdquo; squirt before an injection. Often 2. Use 0 if you don&rsquo;t want it counted.</span>
+        </div>
+        <button class="btn btn-primary btn-wide" type="submit">Save my stock</button>
+      </form>
+
+      <form id="remind-form" class="card" autocomplete="off">
+        <h2 class="card-title">Remind me to reorder</h2>
+        <fieldset class="choice-group">
+          <legend class="visually-hidden">When should the reminder appear?</legend>
+          <label class="choice"><input type="radio" name="remindMode" value="days"> <span>When I have this many days of insulin left</span></label>
+          <label class="choice"><input type="radio" name="remindMode" value="pens"> <span>When I have this many pens left</span></label>
+        </fieldset>
+        <div class="field">
+          <label for="rm-days">Days left</label>
+          <input id="rm-days" class="input" type="number" inputmode="numeric" min="1" max="120" step="1">
+        </div>
+        <div class="field">
+          <label for="rm-pens">Pens left</label>
+          <input id="rm-pens" class="input" type="number" inputmode="decimal" min="0.5" max="50" step="0.5">
+        </div>
+        <button class="btn btn-secondary btn-wide" type="submit">Save reminder</button>
+        <p class="muted small">Days are worked out from your average daily use over the last two weeks. The reminder shows inside this app when you open it.</p>
+      </form>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="view-settings" class="view" aria-labelledby="h-settings" hidden>
+      <h1 id="h-settings" class="page-title">Settings</h1>
+
+      <form id="range-form" class="card" autocomplete="off">
+        <h2 class="card-title">My target range (mmol/L)</h2>
+        <p class="muted">Ask your diabetes team what range is right for you.</p>
+        <div class="field">
+          <label for="set-low">Low below</label>
+          <input id="set-low" class="input" type="number" inputmode="decimal" min="1" max="15" step="0.1">
+        </div>
+        <div class="field">
+          <label for="set-high">High above</label>
+          <input id="set-high" class="input" type="number" inputmode="decimal" min="3" max="30" step="0.1">
+        </div>
+        <button class="btn btn-primary btn-wide" type="submit">Save target range</button>
+      </form>
+
+      <form id="me-form" class="card" autocomplete="off">
+        <h2 class="card-title">My details (optional)</h2>
+        <p class="muted">Shown at the top of printed reports so your GP or nurse knows whose they are. Stored only on this phone.</p>
+        <div class="field">
+          <label for="me-name">My name</label>
+          <input id="me-name" class="input" type="text" autocomplete="off" maxlength="60">
+        </div>
+        <div class="field">
+          <label for="me-nhs">NHS number</label>
+          <input id="me-nhs" class="input" type="text" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="e.g. 123 456 7890">
+        </div>
+        <button class="btn btn-primary btn-wide" type="submit">Save my details</button>
+      </form>
+
+      <div class="card">
+        <h2 class="card-title">Text size</h2>
+        <div class="segmented" role="group" aria-label="Text size" id="size-group">
+          <button type="button" data-size="standard">Standard</button>
+          <button type="button" data-size="large">Large</button>
+          <button type="button" data-size="xlarge">Extra large</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Install on my phone</h2>
+        <div id="install-help"></div>
+        <button id="btn-install" class="btn btn-secondary btn-wide" type="button" hidden>Add to Home Screen</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Keep my data safe</h2>
+        <p>Everything is stored only on this device. Nothing is sent anywhere. Download a backup file now and then, in case the phone is lost or reset.</p>
+        <label class="check-row"><input id="bk-me" type="checkbox"> <span>Include my name and NHS number in the backup</span></label>
+        <button id="btn-backup" class="btn btn-secondary btn-wide" type="button">Download backup</button>
+        <label class="btn btn-secondary btn-wide file-btn">Restore from backup
+          <input id="file-restore" type="file" accept="application/json,.json">
+        </label>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Try it with sample data</h2>
+        <p class="muted">Fills the app with made-up readings so you can see how the reports look. Your own entries are never touched, and sample data is removed when you switch this off.</p>
+        <label class="switch">
+          <input id="demo-toggle" type="checkbox" role="switch">
+          <span class="switch-track" aria-hidden="true"></span>
+          <span id="demo-label">Sample data is off</span>
+        </label>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">About and disclaimer</h2>
+        <p><strong>This is not a medical tool.</strong> Lancet&rsquo;s Log only records the information you put into it. It does not check, interpret or give advice on your readings or insulin doses.</p>
+        <p>It is not a medical app. The tips come from reputable sources such as the NHS and Diabetes UK, but they are general information and are still not medical advice.</p>
+        <p class="small">Always follow the guidance of your doctor or diabetes team. If you feel unwell, follow your care plan or get medical help.</p>
+        <button id="btn-erase" class="btn btn-danger btn-wide" type="button">Erase all my data</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar no-print" aria-label="Main">
+    <button type="button" data-view="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1 4v2h10V7H7zm0 4v2h10v-2H7zm0 4v2h6v-2H7z"/></svg><span>Today</span></button>
+    <button type="button" data-view="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4h2v14h14v2H4zm4-4V9h3v7H8zm5 0V5h3v11h-3zm5 0v-5h3v5h-3z"/></svg><span>Reports</span></button>
+    <button type="button" data-view="pens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2.6l4.8 4.8-1.7 1.7-4.8-4.8zM13.4 5.8l4.8 4.8L8.6 20.2 3 21l.8-5.6z"/></svg><span>Stock</span></button>
+    <button type="button" data-view="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 3a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a7.6 7.6 0 0 0 1.7 1l.3 3h4l.4-3a7.6 7.6 0 0 0 1.7-1l2.5 1 2-3.4L19.4 13zM13 15.5A3.5 3.5 0 1 1 13 8.5a3.5 3.5 0 0 1 0 7z"/></svg><span>Settings</span></button>
+  </nav>
+
+  <!-- Pop-up sheet used for logging a reading -->
+  <div id="sheet-backdrop" class="sheet-backdrop" hidden>
+    <div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" tabindex="-1"></div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      </div></div>
+      <div id="sbar" aria-hidden="true"></div><div id="cut"></div><div id="homeind"></div>
+    </div>
+    <div id="hwbtn"></div>
+  </div></div></div>
+
+  <noscript><p class="notice">Lancet&rsquo;s Log needs JavaScript switched on to work.</p></noscript>
+
+  <script src="vendor/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
