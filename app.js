@@ -668,6 +668,8 @@
   var fitTries = 0;
   function fitApplet() {
     var a = $('#applet'), vt = $('#view-today'); if (!a || !vt) return;
+    // Taller AM/PM panels only on phones with room to spare (short phones keep the compact size so the tips still fit).
+    var vpEl = $('#vp'); if (vpEl) vpEl.classList.toggle('roomy', vpEl.clientHeight >= 740);
     // Room left for the carousel = the Today screen minus everything else on it
     // (the small-phone warning banner is not counted, so it cannot flip the result).
     var used = 0, kids = 0, i;
@@ -754,7 +756,7 @@
 
   function sheetTop(title, sub) {
     return '<div class="sheet-top"><div><h2 id="sheet-title" class="sheet-title">' + title + '</h2>' + (sub ? '<p class="muted">' + sub + '</p>' : '') + '</div>' +
-      '<button type="button" class="sheet-close" data-act="close">Close</button></div>';
+      '<button type="button" class="sheet-close" data-act="cancel">Cancel</button></div>';
   }
 
   function renderSheet() {
@@ -1232,6 +1234,7 @@
       case 'edit': return openSheet(null, t.dataset.id);
       case 'units': return openSheet(null, t.dataset.id, 'units');
       case 'close': return closeSheet();
+      case 'cancel': closeSheet(); if (view !== 'today') setView('today'); return;
       case 'key': return pressKey(t.dataset.k);
       case 'tag': sh.tag = sh.tag === t.dataset.t ? '' : t.dataset.t; $$('#tags .tag').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === sh.tag)); }); return;
       case 'save-glucose': return saveGlucose();
