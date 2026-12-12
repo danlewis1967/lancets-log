@@ -1117,9 +1117,18 @@
     $$('#theme-group [data-theme-pick]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.themePick === (S.settings.theme || 'default'))); });
     var help = $('#install-help'), btn = $('#btn-install');
     btn.hidden = !deferredPrompt;
-    if (isStandalone()) help.innerHTML = '<p>Lancet&rsquo;s Log is installed on this device. ✓</p>';
-    else if (isIOS()) help.innerHTML = '<p>On iPhone or iPad, open this page in <strong>Safari</strong>, tap the <strong>Share</strong> button (a square with an arrow), then choose <strong>Add to Home Screen</strong>.</p>';
-    else help.innerHTML = '<p>' + (deferredPrompt ? 'Tap the button below to add the app to your Home Screen.' : 'On Android, open the browser menu (three dots) and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.') + '</p>';
+    var guide =
+      '<h3 class="inst-h">Why put it on your Home Screen?</h3>' +
+      '<ul class="inst-list"><li>It opens full screen, like any other app, with its own icon.</li><li>It works with no signal and no Wi-Fi.</li><li>Free. No app store. No account.</li></ul>' +
+      '<h3 class="inst-h">iPhone or iPad <span>(use Safari)</span></h3>' +
+      '<ol class="inst-list"><li>Tap <strong>Share</strong> (the square with an arrow).</li><li>Scroll down. Tap <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong>.</li></ol>' +
+      '<h3 class="inst-h">Android <span>(use Chrome)</span></h3>' +
+      '<ol class="inst-list"><li>Tap the <strong>three dots</strong> at the top right.</li><li>Tap <strong>Install app</strong> (or <strong>Add to Home screen</strong>).</li><li>Tap <strong>Install</strong>.</li></ol>' +
+      '<h3 class="inst-h">Computer <span>(Chrome or Edge)</span></h3>' +
+      '<ol class="inst-list"><li>Look at the right-hand end of the address bar for the <strong>install icon</strong> (a screen with a down arrow).</li><li>Click it, then click <strong>Install</strong>.</li></ol>' +
+      '<p class="inst-tip"><strong>Do this first.</strong> Install before you log anything, then always open Lancet&rsquo;s Log from its icon. Readings saved in a browser tab may not appear in the installed app. If that happens, use Download backup in the tab, then Restore in the app.</p>' +
+      '<p class="small muted">Can&rsquo;t see the option? Open this page in Safari (iPhone) or Chrome (Android). Other browsers often hide it.</p>';
+    help.innerHTML = (isStandalone() ? '<p class="inst-done">Lancet&rsquo;s Log is installed on this device. \u2713</p>' : (deferredPrompt ? '<p><strong>Tap the button below to install.</strong></p>' : '')) + (isStandalone() ? '' : guide);
   }
 
   function renderInstallBanner() {

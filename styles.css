@@ -626,3 +626,10 @@ html[data-theme="contrast"] .menu-item, html[data-theme="contrast"] .applet .sli
 html[data-theme="contrast"] .tabbar { border-color: #000; border-width: 3px; }
 html[data-theme="contrast"] .btn-secondary { border-color: #000; color: #000; }
 html[data-theme="contrast"] .slot-AM .slot-mid.muted, html[data-theme="contrast"] .slot-PM .slot-mid.muted { color: #000; }
+
+/* ---------- install guide ---------- */
+.inst-h { font-size: 1.05rem; margin: 0.9rem 0 0.3rem; color: var(--primary-dark); }
+.inst-h span { font-weight: 600; color: var(--muted); font-size: 0.9rem; }
+.inst-list { margin: 0 0 0.3rem; padding-left: 1.3rem; display: grid; gap: 0.25rem; font-size: 0.95rem; line-height: 1.35; }
+.inst-tip { margin: 0.8rem 0 0.5rem; padding: 0.7rem 0.8rem; border-radius: 12px; background: var(--primary-soft); border: 2px solid var(--primary); font-size: 0.92rem; }
+.inst-done { font-weight: 700; color: var(--in); }
