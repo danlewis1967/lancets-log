@@ -22,6 +22,8 @@ const APP_FILES = [
   './icons/favicon-32.png'
 ];
 
+/* Cloudflare redirects /index.html to /. A browser will not show a saved copy that came via a redirect, so make a plain one. */
+const plain=r=>r&&r.redirected?new Response(r.body,{status:r.status,statusText:r.statusText,headers:r.headers}):r;
 // Install: save all the app files.
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -47,10 +49,10 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
-      if (cached) return cached;
+      if (cached) return plain(cached);
       return fetch(req).catch(() => {
         // Offline and not saved: show the main page for page visits.
-        if (req.mode === 'navigate') return caches.match('./index.html');
+        if (req.mode === 'navigate') return caches.match('./index.html').then(plain);
         return new Response('', { status: 504, statusText: 'Offline' });
       });
     })
