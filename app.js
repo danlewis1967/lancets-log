@@ -29,7 +29,7 @@
         incognito: false,               // chose to carry on without saving name/NHS number
         stockSet: false, stockSetAt: '', unitsPerPen: 300, prime: 0,
         remindMode: 'days', remindDays: 7, remindPens: 1,
-        demo: false, installDismissed: false,
+        demo: false, demoNo: false, installDismissed: false,
         me: { name: '', nhs: '' }       // optional, kept on this phone only
       }
     };
@@ -54,9 +54,11 @@
   var S = load();
   // Tidy-up: remove any leftover sample entries from earlier test versions.
   var hadSample = S.entries.some(function (e) { return e.demo; }) || S.settings.demo;
-  S.entries = S.entries.filter(function (e) { return !e.demo; });
-  S.settings.demo = false; delete S.settings.demoVer;
-  if (hadSample) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+  if (hadSample && S.settings.demoV !== 2) {
+    S.entries = S.entries.filter(function (e) { return !e.demo; });
+    S.settings.demo = false; delete S.settings.demoVer;
+    try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { }
+  }
   // Tidy-up: test strips are no longer tracked, so drop any old strip figures.
   if (S.settings.sup && S.settings.sup.strips) delete S.settings.sup.strips;
   S.entries.forEach(function (e) { if (e.stripCost !== undefined) delete e.stripCost; });
@@ -247,8 +249,45 @@
     renderApplet();
   }
 
+
+  /* ---- Try it with sample data first ----
+     Made-up readings for the last 14 days, marked demo:true. They never count against stock,
+     are left out of backups, and one tap erases them. Your own entries are never touched. */
+  var hasDemo = function () { return S.entries.some(function (e) { return e.demo; }); };
+  function demoHtml() {
+    if (hasDemo()) {
+      return '<h2 class="section-title">You are looking at sample data</h2>' +
+        '<p>The readings from the last 14 days are made up. Open <strong>Reports</strong> to see the chart, averages and the print view. When you have seen enough, erase them and start with your own. Anything you add yourself is kept.</p>' +
+        '<button type="button" class="btn btn-danger btn-wide" data-act="demo-erase">Erase the sample data</button>';
+    }
+    if (!S.entries.length && !S.settings.demoNo) {
+      return '<h2 class="section-title">New here? Try it with sample data first</h2>' +
+        '<p>Load 14 days of made-up readings so you can see the chart, the averages and the printed report before you put any of your own readings in. It is the quickest way to find out if Lancet’s Log suits you before you add it to your Home Screen. One tap erases it again. Nothing is sent anywhere.</p>' +
+        '<button type="button" class="btn btn-primary btn-wide" data-act="demo-try">Try with sample data</button> ' +
+        '<button type="button" class="btn btn-secondary btn-wide" data-act="demo-no">No thanks, start blank</button>';
+    }
+    return '';
+  }
+  function loadDemo() {
+    var am = [6.8, 7.4, 5.9, 8.2, 9.6, 7.1, 6.3, 10.4, 7.8, 6.6, 8.9, 5.4, 7.2, 6.9];
+    var pm = [8.1, 9.3, 7.7, 11.2, 8.4, 6.8, 9.9, 12.3, 8.8, 7.5, 10.1, 9.2, 6.7, 8.6];
+    for (var i = 0; i < 14; i++) {
+      var d = new Date(); d.setDate(d.getDate() - (14 - i));
+      ['AM', 'PM'].forEach(function (slot) {
+        var t = new Date(d); t.setHours(slot === 'AM' ? 7 : 18, slot === 'AM' ? 40 : 30, 0, 0);
+        S.entries.push({ id: newId(), date: ymd(d), slot: slot, glucose: (slot === 'AM' ? am : pm)[i], units: slot === 'AM' ? 10 : 8, tag: '', note: '', ts: t.toISOString(), stockCost: 0, demo: true });
+      });
+    }
+    S.settings.demo = true; S.settings.demoV = 2; save();
+  }
+  function eraseDemo() {
+    S.entries = S.entries.filter(function (e) { return !e.demo; });
+    S.settings.demo = false; delete S.settings.demoV; save();
+  }
+
   // The "More" menu holds everything that is not AM, PM or Extra.
   function renderMore() {
+    var dbx = $('#demo-box'); if (dbx) { dbx.innerHTML = demoHtml(); dbx.hidden = !dbx.innerHTML; }
     $('#more-low-banner').innerHTML = lowStockHtml(lowItems());
     var extras = todayEntries().filter(function (e) { return e.slot === 'EXTRA'; }).sort(function (a, b) { return a.ts < b.ts ? 1 : -1; });
     $('#extras-list').innerHTML = extras.length ? extras.map(function (e) {
@@ -798,7 +837,9 @@
         '<li><strong>You are in control.</strong> Settings has an &ldquo;Erase all my data&rdquo; button.</li>' +
         '</ul>' +
         '<p class="small muted">Lancet&rsquo;s Log is not a medical tool. It only records what you enter, and its tips are not medical advice.</p>' +
-        '<div class="sheet-actions"><button type="button" class="btn btn-primary btn-wide" data-act="welcome-ok">OK, I understand</button></div></div>';
+        '<div class="sheet-actions"><button type="button" class="btn btn-primary btn-wide" data-act="welcome-ok">OK, I understand</button>' +
+        (S.entries.length ? '' : '<button type="button" class="btn btn-secondary btn-wide" data-act="welcome-demo">Try it with sample data first</button>') + '</div>' +
+        (S.entries.length ? '' : '<p class="small muted">Sample data is 14 days of made-up readings, so you can see the chart and reports before deciding to use the app for real. One tap erases it.</p>') + '</div>';
     } else if (sh.step === 'detailsask') {
       html = '<div class="welcome"><h2 id="sheet-title" class="sheet-title">Add your details?</h2>' +
         '<p class="welcome-big">Your name and NHS number can appear at the top of printed reports for your GP or nurse. They stay on this device only.</p>' +
@@ -1259,6 +1300,12 @@
       case 'units': return openSheet(null, t.dataset.id, 'units');
       case 'close': return closeSheet();
       case 'welcome-ok': closeSheet(); return askDetails();
+      case 'welcome-demo': loadDemo(); closeSheet(); setView('more'); return toast('Sample data loaded. Open Reports to see it.');
+      case 'demo-try': loadDemo(); renderCurrent(); return toast('Sample data loaded. Open Reports to see it.');
+      case 'demo-no': S.settings.demoNo = true; save(); return renderCurrent();
+      case 'demo-erase':
+        return openConfirm({ title: 'Erase the sample data?', text: 'Only the made-up readings are removed. Anything you added yourself is kept.', ok: 'Yes, erase it', danger: true,
+          onOk: function () { eraseDemo(); toast('Sample data erased'); renderCurrent(); } });
       case 'details-skip': S.settings.incognito = true; save(); return closeSheet();
       case 'details-add': closeSheet(); setView('settings'); setTimeout(function () { var f = $('#me-name'); if (f) { try { f.scrollIntoView({ block: 'center' }); f.focus(); } catch (e) { } } }, 80); return;
       case 'cancel': closeSheet(); if (view !== 'today') setView('today'); return;
