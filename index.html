@@ -300,5 +300,16 @@
 
   <script src="vendor/chart.umd.min.js"></script>
   <script src="app.js"></script>
+<script>
+/* Moved note: shows only on the old github.io address, never on the new one. */
+(function(){
+  if(!/\.github\.io$/.test(location.hostname))return;
+  var d=document.createElement('div');
+  d.setAttribute('role','status');
+  d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483000;background:#1c1633;color:#fff;padding:12px 16px;font:15px/1.4 system-ui,sans-serif;text-align:center';
+  d.innerHTML='We\u2019ve moved! The new home of Lancet\u2019s Log is <a href="https://lancet.dansailab.org" style="color:#ffd84d;font-weight:700">lancet.dansailab.org</a>. This old address still works, but your saved entries stay on this one, so keep using it until you have copied them across.';
+  document.body.appendChild(d);
+})();
+</script>
 </body>
 </html>
