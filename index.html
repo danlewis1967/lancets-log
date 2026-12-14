@@ -19,22 +19,7 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- View bar: look at the app normally, or inside a drawn phone. Hidden on a real phone. -->
-  <div id="viewbar" hidden>
-    <span class="vb-label">View:</span>
-    <button type="button" data-vmode="normal" aria-pressed="true">Normal view</button>
-    <button type="button" data-vmode="phone" aria-pressed="false">Phone Mode</button>
-    <label class="vb-phone"><span class="visually-hidden">Choose a phone</span><select id="vModel"></select></label>
-    <span class="vb-zoom" hidden>
-      <button type="button" id="zoomOut" aria-label="Zoom out">&minus;</button>
-      <button type="button" id="zoomFit">Fit</button>
-      <button type="button" id="zoomIn" aria-label="Zoom in">+</button>
-      <span id="zoomPct" aria-live="polite">100%</span>
-    </span>
-  </div>
-
   <div id="stage"><div id="sizer"><div id="device">
-    <div id="speaker"></div>
     <div id="glass">
       <div id="screen"><div id="vp">
   <header class="app-header">
@@ -292,9 +277,7 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
       </div></div>
-      <div id="sbar" aria-hidden="true"></div><div id="cut"></div><div id="homeind"></div>
     </div>
-    <div id="hwbtn"></div>
   </div></div></div>
 
   <noscript><p class="notice">Lancet&rsquo;s Log needs JavaScript switched on to work.</p></noscript>

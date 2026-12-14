@@ -267,8 +267,6 @@ td.num, th.num { text-align: right; }
   html { font-size: 11pt !important; }
   body { background: #fff; padding: 0; color: #000; }
   .app-header, .tabbar, .no-print, .segmented, .period-nav, .demo-strip, .toast, #sheet-backdrop, .skip-link, .chart-key { display: none !important; }
-  #viewbar, #sbar, #cut, #homeind, #speaker, #hwbtn { display: none !important; }
-  body.phone { display: block !important; height: auto !important; overflow: visible !important; background: #fff !important; }
   body { display: block !important; height: auto !important; }
   #stage, #sizer, #device, #glass, #screen { display: contents !important; transform: none !important; }
   #vp { height: auto !important; overflow: visible !important; padding: 0 !important; background: #fff !important; }
@@ -289,9 +287,8 @@ td.num, th.num { text-align: right; }
 @media print { #h-reports { display: none; } }
 
 /* ================================================================
-   VIEW SWITCH: Normal view or Phone Mode (a drawn phone)
-   "Normal view": the wrapper boxes vanish (display: contents), so the app
-   behaves as if they were not there.
+   PAGE FRAME: the wrapper boxes vanish (display: contents), so the app
+   behaves as if they were not there. The layout adapts to the screen on its own.
    ================================================================ */
 #vp { container: vp / inline-size; background: var(--bg); position: relative; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: calc(6.8rem + var(--sab)); }
 #vp::-webkit-scrollbar { display: none; }
@@ -299,42 +296,6 @@ body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 body.view-today #vp { padding-bottom: var(--sab); }
 body.view-today .tabbar { display: none; }
 #stage, #sizer, #device, #glass, #screen { display: contents; }
-#sbar, #cut, #homeind, #speaker, #hwbtn { display: none; }
-
-#viewbar { position: sticky; top: 0; z-index: 200; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: #12343a; color: #fff; font: 600 14px/1.2 var(--font); }
-#viewbar[hidden] { display: none; }
-#viewbar button, #viewbar select { font: 600 14px var(--font); min-height: 38px; padding: 4px 12px; border-radius: 10px; border: 2px solid #7fc4c9; background: transparent; color: #fff; cursor: pointer; }
-#viewbar select { background: #1d4a51; max-width: 230px; }
-#viewbar button[aria-pressed="true"] { background: #fff; color: #12343a; border-color: #fff; }
-#viewbar .vb-zoom[hidden], #viewbar .vb-phone[hidden] { display: none; }
-#viewbar .vb-zoom { display: inline-flex; align-items: center; gap: 6px; }
-#zoomPct { min-width: 3.2em; text-align: center; }
-
-body.phone { background: #27313b; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
-body.phone #stage { display: flex; flex: 1; min-height: 0; overflow: auto; justify-content: safe center; align-items: safe center; padding: 14px 12px; }
-body.phone #sizer { display: block; position: relative; flex: none; }
-body.phone #device { display: block; position: absolute; left: 0; top: 0; transform-origin: 0 0;
-  background: linear-gradient(145deg, #3a4047, #0c0e10); box-shadow: 0 20px 50px rgba(0,0,0,.55), inset 0 0 0 2px #50565d; }
-body.phone #glass { display: block; position: absolute; overflow: hidden; background: #000; }
-body.phone #screen { display: block; position: absolute; inset: 0; overflow: hidden; transform: translateZ(0); }
-body.phone #vp { height: 100%; flex: none; min-height: 0; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
-body.phone #vp::-webkit-scrollbar { display: none; }
-body.phone #sbar { display: flex; position: absolute; left: 0; right: 0; top: 0; z-index: 60; align-items: center; justify-content: space-between;
-  padding: 0 30px; font: 600 15px/1 var(--font); color: #1f2d3a; pointer-events: none; background: rgba(255,255,255,.55); }
-body.phone #sbar svg { height: 12px; width: auto; display: block; fill: #1f2d3a; }
-body.phone #sbar .ic { display: flex; align-items: center; gap: 5px; }
-body.phone #device.android #sbar { padding: 0 22px; }
-body.phone #cut { display: block; position: absolute; z-index: 70; pointer-events: none; background: #000; }
-body.phone #device.k-island #cut { left: 50%; top: 11px; width: 122px; height: 36px; margin-left: -61px; border-radius: 20px; }
-body.phone #device.k-notch #cut { left: 50%; top: 0; width: 41%; height: 31px; transform: translateX(-50%); border-radius: 0 0 20px 20px; }
-body.phone #device.k-punch #cut { left: 50%; top: 12px; width: 13px; height: 13px; margin-left: -6.5px; border-radius: 50%; }
-body.phone #device.k-se #cut { display: none; }
-body.phone #homeind { display: block; position: absolute; z-index: 70; left: 50%; bottom: 8px; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: rgba(0,0,0,.85); pointer-events: none; }
-body.phone #device.android #homeind { width: 100px; height: 4px; margin-left: -50px; }
-body.phone #device.k-se #homeind { display: none; }
-body.phone #speaker { display: none; }
-body.phone #device.k-se #speaker { display: block; position: absolute; left: 50%; top: 44px; width: 56px; height: 7px; margin-left: -28px; border-radius: 4px; background: #05070a; box-shadow: inset 0 1px 2px #000; }
-body.phone #device.k-se #hwbtn { display: block; position: absolute; left: 50%; bottom: 22px; width: 54px; height: 54px; margin-left: -27px; border-radius: 50%; border: 3px solid #4a5056; background: #0c0e10; }
 
 /* ================================================================
    COMPACT TODAY SCREEN (fits without scrolling) + MORE MENU

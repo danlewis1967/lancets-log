@@ -6,7 +6,7 @@
    IMPORTANT: when you change any app file, change CACHE_VERSION below too,
    so phones know to fetch the new copy. */
 
-const CACHE_VERSION = 'lancets-log-v27';
+const CACHE_VERSION = 'lancets-log-v28';
 
 const APP_FILES = [
   './',
