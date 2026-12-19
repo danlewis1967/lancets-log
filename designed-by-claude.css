@@ -1,0 +1,22 @@
+/* Designed by Claude: shared theme for Dan's AI Lab apps.
+   Everything below is switched on only by html[data-look=claude]. "As found" never loads these rules. */
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
+
+/* the look switch and badges (shown in both looks, so you can always switch back) */
+.dbc-strip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center;padding:8px 10px;background:#1F1B18;color:#F6F2EC;font:600 14px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+.dbc-strip .dbc-lab{opacity:.75;margin-right:2px}
+.dbc-strip button{font:inherit;color:#F6F2EC;background:transparent;border:2px solid #6b625a;border-radius:999px;min-height:40px;padding:6px 14px;cursor:pointer}
+.dbc-strip button[aria-pressed=true]{background:#F6F2EC;color:#1F1B18;border-color:#F6F2EC}
+.dbc-strip button:focus-visible{outline:3px solid #8DB6FF;outline-offset:2px}
+.dbc-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.dbc-badge,.dbc-foot{display:none}
+html[data-look=claude]{--dbc-bg:light-dark(#F6F2EC,#17130F);--dbc-card:light-dark(#FFFFFF,#231E19);--dbc-ink:light-dark(#1F1B18,#F3EDE4);--dbc-mut:light-dark(#5E5750,#B8AEA3);--dbc-line:light-dark(#DDD5CB,#3E362E);--dbc-field:light-dark(#8C8379,#8F857A);--dbc-red:light-dark(#C2201A,#D4382F);--dbc-link:light-dark(#A31A14,#FFB9B1);--dbc-soft:light-dark(#EFE7DC,#2D2620);--dbc-focus:light-dark(#1F5FBF,#8DB6FF)}
+html[data-look=claude] .dbc-strip{background:var(--dbc-ink);color:var(--dbc-bg)}
+html[data-look=claude] .dbc-strip button{color:var(--dbc-bg);border-color:color-mix(in srgb,var(--dbc-bg) 45%,transparent)}
+html[data-look=claude] .dbc-strip button[aria-pressed=true]{background:var(--dbc-bg);color:var(--dbc-ink);border-color:var(--dbc-bg)}
+html[data-look=claude] .dbc-badge{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--dbc-link);background:var(--dbc-card);border:2px solid var(--dbc-line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+html[data-look=claude] .dbc-foot{display:flex;gap:14px;align-items:center;max-width:720px;margin:6px auto 110px;padding:16px 18px;background:var(--dbc-card);border:2px solid var(--dbc-line);border-radius:16px;color:var(--dbc-ink)}
+html[data-look=claude] .dbc-foot b{display:block;font-size:18px}
+html[data-look=claude] .dbc-foot small{display:block;color:var(--dbc-mut);font-size:14px;line-height:1.4;margin-top:2px}
+html[data-look=claude] .dbc-star{flex:none;width:44px;height:44px;border-radius:12px;background:var(--dbc-red);color:#fff;display:grid;place-items:center;font-size:24px}

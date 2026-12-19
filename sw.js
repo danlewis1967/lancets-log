@@ -6,12 +6,17 @@
    IMPORTANT: when you change any app file, change CACHE_VERSION below too,
    so phones know to fetch the new copy. */
 
-const CACHE_VERSION = 'lancets-log-v28';
+const CACHE_VERSION = 'lancets-log-v29';
 
 const APP_FILES = [
   './',
   './index.html',
   './styles.css',
+  './designed-by-claude.js',
+  './designed-by-claude.css',
+  './lancets-log-look.css',
+  './fonts/atkinson-hyperlegible-latin-400-normal.woff2',
+  './fonts/atkinson-hyperlegible-latin-700-normal.woff2',
   './app.js',
   './manifest.json',
   './vendor/chart.umd.min.js',
