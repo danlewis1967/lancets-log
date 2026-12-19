@@ -1058,7 +1058,7 @@
         datasets: [
           { type: 'line', label: 'Blood glucose (mmol/L)', data: gData, yAxisID: 'y', borderColor: '#0b6f77', borderWidth: 3, tension: 0.2, spanGaps: true,
             pointRadius: few ? 6 : 3, pointHoverRadius: 8, pointBackgroundColor: cols, pointBorderColor: '#ffffff', pointBorderWidth: 1.5, pointStyle: styles, order: 1 },
-          { type: 'bar', label: 'Insulin (units)', data: b.map(function (x) { return x.u; }), yAxisID: 'y1', backgroundColor: 'rgba(36,87,166,0.45)', borderColor: 'rgba(36,87,166,0.9)', borderWidth: 1, maxBarThickness: 26, order: 2 }
+          { type: 'bar', label: 'Insulin (units)', data: b.map(function (x) { return x.u; }), yAxisID: 'y1', backgroundColor: (document.documentElement.getAttribute('data-look') === 'claude' ? 'rgba(11,111,119,0.20)' : 'rgba(36,87,166,0.45)'), borderColor: (document.documentElement.getAttribute('data-look') === 'claude' ? 'rgba(11,111,119,0.55)' : 'rgba(36,87,166,0.9)'), borderWidth: 1, maxBarThickness: 26, order: 2 }
         ]
       },
       options: {
@@ -1090,7 +1090,7 @@
         rows += '<tr><td>' + names[m] + '</td><td class="num">' + g.length + '</td><td class="num"><span class="st-' + status(a) + '">' + fmtG(a) + '</span></td><td class="num">' + fmtG(Math.min.apply(null, g)) + '</td><td class="num">' + fmtG(Math.max.apply(null, g)) +
           '</td><td class="num">' + Math.round(inr / g.length * 100) + '%</td><td class="num">' + fmtN(Math.round(inM.reduce(function (s, e) { return s + (e.units || 0); }, 0))) + '</td></tr>';
       }
-      tbl.innerHTML = '<thead><tr><th>Month</th><th class="num">Readings</th><th class="num">Average</th><th class="num">Lowest</th><th class="num">Highest</th><th class="num">In range</th><th class="num">Units</th></tr></thead><tbody>' + rows + '</tbody>';
+      tbl.className = 'tbl-months'; tbl.innerHTML = '<thead><tr><th>Month</th><th class="num">Readings</th><th class="num">Average</th><th class="num">Lowest</th><th class="num">Highest</th><th class="num">In range</th><th class="num">Units</th></tr></thead><tbody>' + rows + '</tbody>';
       return;
     }
     $('#table-title').textContent = 'Readings in this period';
@@ -1098,9 +1098,9 @@
       var s = status(e.glucose);
       var note = [e.tag, e.note].filter(Boolean).map(esc).join(' – ');
       rows += '<tr><td class="nowrap">' + fromYmd(e.date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + '</td><td class="nowrap">' + fmtTime(e.ts) + '</td><td>' + (e.slot === 'EXTRA' ? 'Extra' : e.slot) +
-        '</td><td class="num"><span class="st-' + s + '">' + fmtG(e.glucose) + ' <span aria-hidden="true">' + STATUS[s].icon + '</span><span class="visually-hidden"> ' + STATUS[s].label + '</span></span></td><td class="num">' + (e.units != null ? fmtU(e.units) : '–') + '</td><td>' + note + '</td></tr>';
+        '</td><td class="num"><span class="st-' + s + '">' + fmtG(e.glucose) + ' <span aria-hidden="true">' + STATUS[s].icon + '</span><span class="visually-hidden"> ' + STATUS[s].label + '</span></span></td><td class="num' + (e.units != null ? '' : ' no-u') + '">' + (e.units != null ? fmtU(e.units) : '–') + '</td><td>' + note + '</td></tr>';
     });
-    tbl.innerHTML = '<thead><tr><th>Date</th><th>Time</th><th>Type</th><th class="num">mmol/L</th><th class="num">Units</th><th>Note</th></tr></thead><tbody>' + rows + '</tbody>';
+    tbl.className = 'tbl-readings'; tbl.innerHTML = '<thead><tr><th>Date</th><th>Time</th><th>Type</th><th class="num">mmol/L</th><th class="num">Units</th><th>Note</th></tr></thead><tbody>' + rows + '</tbody>';
   }
 
   /* ================================================================

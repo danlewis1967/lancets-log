@@ -24,3 +24,32 @@ html[data-look=claude] .dbc-badge{color:var(--primary-dark)}
 /* computer: use the width instead of a phone-width column */
 html[data-look=claude][data-device=desktop] main,html[data-look=claude][data-device=desktop] .app-header>*{max-width:60rem}
 html[data-look=claude][data-device=desktop] .tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(34rem,92vw)}
+
+/* ---- 2.0 alpha: shapes from the Designed by Claude mock-ups ---- */
+/* flat bar docked to the bottom, so it never floats over the content */
+html[data-look=claude] .tabbar{left:0;right:0;bottom:0;border-radius:0;border-width:2px 0 0 0;box-shadow:none;padding:.35rem .5rem calc(.5rem + var(--sab) * .35);gap:.25rem}
+html[data-look=claude] .tabbar button{border-radius:.9rem}
+html[data-look=claude] .tabbar button[aria-current="page"]{box-shadow:none;background:var(--primary-soft)}
+html[data-look=claude][data-device=desktop] .tabbar{left:50%;right:auto;transform:translateX(-50%);width:min(34rem,92vw);border-width:2px;border-radius:1rem;bottom:.6rem}
+/* chart key matches the lighter bars */
+html[data-look=claude] .key-bar{background:rgba(11,111,119,.20);border:1px solid rgba(11,111,119,.55)}
+/* readings list: one card per reading, so every column fits on a phone (the old table ran off the right edge) */
+html[data-look=claude] .tbl-readings,html[data-look=claude] .tbl-readings tbody{display:block;width:100%}
+html[data-look=claude] .tbl-readings thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html[data-look=claude] .tbl-readings tr{display:grid;grid-template-columns:auto auto 1fr auto;grid-template-areas:"date date date val" "time type units val" "note note note note";column-gap:.6rem;align-items:center;padding:.6rem .1rem;border-bottom:1px solid var(--line)}
+html[data-look=claude] .tbl-readings td{display:block;border:0;padding:0;font-size:.95rem;color:var(--muted)}
+html[data-look=claude] .tbl-readings td:nth-child(1){grid-area:date;font-size:1.1rem;font-weight:800;color:var(--text)}
+html[data-look=claude] .tbl-readings td:nth-child(2){grid-area:time}
+html[data-look=claude] .tbl-readings td:nth-child(3){grid-area:type;font-weight:700;color:var(--text)}
+html[data-look=claude] .tbl-readings td:nth-child(4){grid-area:val;text-align:right;font-size:1.9rem;font-weight:800;line-height:1.1;color:var(--text)}
+html[data-look=claude] .tbl-readings td:nth-child(4) span span[aria-hidden]{font-size:1.1rem}
+html[data-look=claude] .tbl-readings td:nth-child(5){grid-area:units}
+html[data-look=claude] .tbl-readings td:nth-child(5)::after{content:" units"}
+html[data-look=claude] .tbl-readings td:nth-child(5):is(:empty)::after{content:""}
+html[data-look=claude] .tbl-readings td:nth-child(6){grid-area:note}
+html[data-look=claude] .tbl-readings td:nth-child(6):empty{display:none}
+html[data-look=claude] .tbl-months td,html[data-look=claude] .tbl-months th{padding:.5rem .6rem}
+html[data-look=claude] .tbl-readings td.no-u::after{content:""}
+html[data-look=claude] .tile .chip{display:inline-flex;align-items:center;gap:.35rem;width:fit-content}
+html[data-look=claude] .tile em{margin-left:.3rem}
+html[data-look=claude][data-device=desktop] .tiles{grid-template-columns:repeat(3,1fr)}
